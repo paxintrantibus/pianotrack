@@ -287,3 +287,19 @@ body.piano-native-mode #soupRoot{display:none!important}
 #jump{width:100%;text-align:center}
 .compareLabel{display:block;text-align:right;color:var(--base01);font-size:.82rem;margin:-5px 0 16px}
 #comparison{background:var(--base2);border-radius:12px;padding:10px}
+#memoSearch{width:100%;border:var(--ui-border);border-radius:14px;background:var(--ui-card-bg);font:inherit;color:var(--base02);padding:12px}
+#tagList{display:flex;gap:6px;overflow:auto;margin:8px 0 14px}
+#pianoRoot #tagList button{white-space:nowrap;color:#53630b;background:#eef0d5;border:0;padding:7px 12px;border-radius:18px;font-size:14px;cursor:pointer}
+#matches span{overflow-wrap:anywhere;min-width:0}
+#matches strong{font-size:13px}
+.insights,#makeReport{margin-top:14px}
+#pianoRoot #makeReport{width:100%;text-align:center}
+#badge{color:#607000}
+.trend{display:grid;grid-template-columns:6em 1fr auto;align-items:center;gap:7px;font-size:12px;margin:10px 0}
+.trend i{height:10px;background:var(--cyan);border-radius:5px}
+.trend b{color:var(--base02)}
+#weekBars{margin-bottom:25px}
+#reportDialog form{padding:12px;text-align:center}
+#reportPic{display:block;width:100%;max-height:68dvh;object-fit:contain}
+#reportDialog a,#reportDialog button{display:inline-block;padding:11px 14px;margin:10px 4px 0;border-radius:12px}
+#reportDialog a{background:#167872;color:white;text-decoration:none}
