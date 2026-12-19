@@ -1,7 +1,7 @@
 /* PianoTrack native module. Standalone v3; storage is isolated from v1. */
 window.PianoModule=(() => {
   const STORAGE_KEY='piano-practice-timer-v3', ACTIVE_KEY='piano-practice-active-v3', RECORD_MODE_KEY='piano-practice-record-mode-v3', PREVIOUS_KEY='piano-practice-previous-v3', GOAL_KEY='piano-practice-goal-v3';
-  const APP_VERSION='3.0', SCHEMA_VERSION=3;
+  const APP_VERSION='3.0.1', SCHEMA_VERSION=3;
   const root=document.getElementById('pianoRoot');const $=id=>root.querySelector(`#${id}`);
   const timerEl=$('timer'),startedAtEl=$('startedAt'),mainButton=$('mainButton'),finishDialog=$('finishDialog'),sessionResult=$('sessionResult'),saveSession=$('saveSession'),recordList=$('pianoRecordList'),toast=$('pianoToast');
   const calendarMode=$('calendarMode'),listMode=$('listMode'),calendarModeButton=$('calendarModeButton'),listModeButton=$('listModeButton'),calendarGrid=$('calendarGrid'),calendarDetail=$('calendarDetail'),monthLabel=$('monthLabel'),prevMonth=$('prevMonth'),nextMonth=$('nextMonth');
@@ -255,5 +255,8 @@ window.PianoModule=(() => {
 
   showView('timerView');
   renderAll();
-
+  if(typeof Insights!=='undefined' && typeof Insights.analyze==='function' &&
+     typeof Insights.report==='function' && search.oninput && $('makeReport').onclick){
+    root.dataset.ready=APP_VERSION;
+  }
 })();
