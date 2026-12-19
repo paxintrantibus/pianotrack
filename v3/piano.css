@@ -258,3 +258,32 @@ body.piano-native-mode #soupRoot{display:none!important}
 #metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:.8rem;margin-top:16px}
 #metrics strong{display:block;color:var(--base02);font-size:1rem}
 @media(max-height:560px){#pianoRoot.timer-view .app{overflow:auto}#pianoRoot.timer-view #timerView{display:block}}
+
+#chart .key{align-items:center;flex-wrap:wrap;gap:5px}
+#chart .key .view-switch button{padding:6px 9px}
+#plot #scroll{min-width:0}
+#plot #scroll.fit{overflow:hidden}
+#scroll.fit #bars{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+#pianoRoot #scroll.fit #bars button{min-width:0;touch-action:inherit}
+#scroll.fit #bars button:disabled{pointer-events:none}
+#scroll.fit #bars button.picked{background:rgba(42,161,152,.12)}
+#scroll.fit #bars small{white-space:nowrap;left:50%;width:max-content;transform:translateX(-50%)}
+#scroll.fit #bars button:first-child small{left:0;transform:none}
+#scroll.fit #bars button:last-of-type small{left:auto;right:0;transform:none}
+#pianoRoot .statsSwitch button{padding:7px 2px;white-space:nowrap}
+#pianoRoot #addRow{padding:7px 12px}
+#addForm .field,#addForm input{min-width:0;max-width:100%}
+#addForm .form-grid{grid-template-columns:minmax(0,1fr)}
+#heatGrid .half{display:grid;grid-template-columns:14px repeat(27,minmax(0,1fr));gap:2px;align-items:center;margin-bottom:16px;font-size:10px;line-height:1.2}
+#heatGrid b{white-space:nowrap;font-weight:600}
+#pianoRoot .half button{padding:0;min-width:0;border:0;border-radius:2px;background:var(--base2);height:clamp(12px,3.6vw,18px);cursor:pointer}
+#pianoRoot .half .level-1{background:#e3e8bd}
+#pianoRoot .half .level-2{background:#c5d384}
+#pianoRoot .half .level-3{background:#acbd4e}
+#pianoRoot .half .level-4{background:var(--green)}
+#heatGrid .chosen{outline:2px solid var(--blue);z-index:1}
+#heatPoint,#heatTotal,#comparison{text-align:center;font-size:.86rem;margin:12px 0}
+#heatPoint{font-weight:bold;color:var(--base02)}
+#jump{width:100%;text-align:center}
+.compareLabel{display:block;text-align:right;color:var(--base01);font-size:.82rem;margin:-5px 0 16px}
+#comparison{background:var(--base2);border-radius:12px;padding:10px}

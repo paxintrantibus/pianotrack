@@ -78,7 +78,7 @@ window.PianoModule=(() => {
     const status=root.querySelector('.status-dot');if(activeStart){root.classList.add('running');status.setAttribute('aria-label','計測中');timerEl.textContent=formatClock(Practice.duration(current()));startedAtEl.textContent=`${formatTime(activeStart)} に開始`;mainButton.textContent='終了'}else{root.classList.remove('running');status.setAttribute('aria-label','停止中');timerEl.textContent='00:00:00';startedAtEl.textContent='準備ができたら開始してください';mainButton.textContent='開始'}}
   function progressMarkup(label,total,target){const percent=target?total/target*100:0;return`<div class="goal-progress-period"><div class="goal-progress-head"><div><span>${label}</span><strong>${formatDuration(total)}／${formatDuration(target)}</strong></div><b>${Math.round(percent)}%</b></div><div class="goal-progress-track" role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100,Math.round(percent))}"><i style="width:${Math.min(100,percent)}%"></i></div></div>`}
   function renderGoalProgress(sessions=practiceRows()){const activeStart=null;const goal=loadGoal(),target=goal.minutes*60000,current=new Date(),summary=window.PianoSummary,previous=summary.previousPeriodTotals(sessions,{activeStart});if(goal.type==='daily'){const year=current.getFullYear(),month=current.getMonth(),days=new Date(year,month+1,0).getDate(),first=(new Date(year,month,1).getDay()+6)%7,now=Date.now();let cells='<span class="goal-calendar-blank"></span>'.repeat(first);let achieved=0,elapsed=0;for(let day=1;day<=days;day++){const start=new Date(year,month,day).getTime(),end=new Date(year,month,day+1).getTime(),future=start>now,total=summary.totalBetween(sessions,start,end,activeStart,now),done=!future&&total>=target;if(!future)elapsed++;if(done)achieved++;cells+=`<span class="goal-calendar-day${done?' achieved':''}${future?' future':''}"><span>${day}</span>${done?'<b aria-label="達成">✓</b>':''}</span>`}goalProgress.innerHTML=`<div class="goal-progress-head"><div><span>一日目標の達成度</span><strong>${formatDuration(target)}／日</strong></div><b>${achieved}／${elapsed}日</b></div><div class="goal-weekdays" aria-hidden="true"><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span></div><div class="goal-calendar">${cells}</div><div class="goal-previous">${progressMarkup('昨日の達成度',previous.yesterday,target)}</div>`;return}const start=goal.type==='monthly'?new Date(current.getFullYear(),current.getMonth(),1).getTime():new Date(current.getFullYear(),0,1).getTime(),end=goal.type==='monthly'?new Date(current.getFullYear(),current.getMonth()+1,1).getTime():new Date(current.getFullYear()+1,0,1).getTime(),total=summary.totalBetween(sessions,start,end,activeStart),label=goal.type==='monthly'?'今月の達成度':'今年の達成度',previousLabel=goal.type==='monthly'?'先月の達成度':'昨年の達成度',previousTotal=goal.type==='monthly'?previous.lastMonth:previous.lastYear;goalProgress.innerHTML=progressMarkup(label,total,target)+progressMarkup(previousLabel,previousTotal,target)}
-  function renderSummary(){const sessions=practiceRows(),activeStart=null;chart(sessions,loadGoal());const summary=window.PianoSummary.summarizePractice(sessions,{activeStart}),previous=window.PianoSummary.previousPeriodTotals(sessions,{activeStart});todayTotal.textContent=formatDuration(summary.today);weekTotal.textContent=formatDuration(summary.week);lastWeekTotal.textContent=formatDuration(previous.lastWeek);monthTotal.textContent=formatDuration(summary.month);lastMonthTotal.textContent=formatDuration(previous.lastMonth);allTotal.textContent=formatDuration(summary.all);dailyAverage.textContent=formatDuration(window.PianoSummary.dailyAverage(sessions,{activeStart}));renderGoalProgress(sessions)}
+  function renderSummary(){const sessions=practiceRows(),activeStart=null;chart(sessions,loadGoal());if(!$("heat").hidden&&!$("statisticsView").hidden)heatMap(sessions);const summary=window.PianoSummary.summarizePractice(sessions,{activeStart}),previous=window.PianoSummary.previousPeriodTotals(sessions,{activeStart});todayTotal.textContent=formatDuration(summary.today);weekTotal.textContent=formatDuration(summary.week);lastWeekTotal.textContent=formatDuration(previous.lastWeek);monthTotal.textContent=formatDuration(summary.month);lastMonthTotal.textContent=formatDuration(previous.lastMonth);allTotal.textContent=formatDuration(summary.all);dailyAverage.textContent=formatDuration(window.PianoSummary.dailyAverage(sessions,{activeStart}));renderGoalProgress(sessions)}
   function sessionRowsHtml(key){const[a,b]=dayBounds(key);return rowsForDay(key).map(({s,duration})=>{const crosses=localDateKey(s.startedAt)!==localDateKey(s.endedAt-1);const timeLabel=crosses?`${formatTime(Math.max(s.startedAt,a))}〜${formatTime(Math.min(s.endedAt,b))}（日またぎ）`:`${formatTime(s.startedAt)}〜${formatTime(s.endedAt)}`;const note=s.note?`<div class="session-note">${escapeHtml(s.note)}</div>`:'';const noteMark=s.note?`<span class="note-mark" aria-label="メモあり" title="メモあり"><svg class="ui-line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg></span>`:'';return`<button class="session-row" type="button" data-id="${escapeHtml(s.id)}"><div><div class="session-time">${timeLabel}</div><div class="session-duration">${formatExactDuration(duration)}</div>${note}</div><span class="session-tail">${noteMark}<span class="edit-mark" aria-hidden="true"></span></span></button>`}).join('')}
   function renderList(){const days=getRecordDays();if(!days.length){recordList.innerHTML='<div class="empty">まだ保存された記録はありません。<br>最初の練習を始めてみましょう。</div>';return}recordList.innerHTML=days.map(key=>{const rows=rowsForDay(key),total=rows.reduce((n,x)=>n+x.duration,0),[y,m,d]=key.split('-').map(Number),label=new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'short'}).format(new Date(y,m-1,d)),open=openDays.has(key)?' open':'';return`<article class="day-card${open}" data-day="${key}"><button class="day-toggle" type="button" aria-expanded="${openDays.has(key)}"><span class="day-main"><span class="day-date">${label}</span><span class="day-meta">${rows.length}セッション</span></span><span class="day-total">${formatDuration(total)} <span class="chevron" aria-hidden="true"></span></span></button><div class="session-list">${sessionRowsHtml(key)}</div></article>`}).join('')}
   function levelFor(ms){const mins=ms/60000;if(mins<=0)return 0;if(mins<15)return 1;if(mins<30)return 2;if(mins<60)return 3;return 4}
@@ -86,6 +86,72 @@ window.PianoModule=(() => {
   function renderCalendarDetail(){const key=selectedCalendarDay,[y,m,d]=key.split('-').map(Number),rows=rowsForDay(key),total=rows.reduce((n,x)=>n+x.duration,0),label=new Intl.DateTimeFormat('ja-JP',{month:'long',day:'numeric',weekday:'short'}).format(new Date(y,m-1,d));calendarDetail.innerHTML=`<div class="calendar-detail-title"><strong>${label}</strong><span>${rows.length?`${rows.length}セッション・${formatDuration(total)}`:'練習記録なし'}</span></div>${rows.length?`<div class="session-list">${sessionRowsHtml(key)}</div>`:'<div class="calendar-empty">この日の練習記録はありません。</div>'}`}
   function setRecordMode(mode){recordMode=mode;localStorage.setItem(RECORD_MODE_KEY,mode);calendarMode.hidden=mode!=='calendar';listMode.hidden=mode!=='list';calendarModeButton.classList.toggle('active',mode==='calendar');listModeButton.classList.toggle('active',mode==='list');if(mode==='calendar')renderCalendar();else renderList()}
   function renderRecords(){setRecordMode(recordMode)}
+  function showDay(key){
+    selectedCalendarDay=key;
+    calendarMonth=new Date(dayBounds(key)[0]);calendarMonth.setDate(1);
+    openDays.add(key);
+  }
+  $('addRow').onclick=()=>{
+    const key=recordMode==='calendar'?selectedCalendarDay:localDateKey(Date.now());
+    const end=key===localDateKey(Date.now())?Date.now():new Date(key+'T15:00').getTime();
+    $('addStart').value=toLocalInput(end-1800000);
+    $('addEnd').value=toLocalInput(end);
+    $('addNote').value='';
+    previewAdd();$('addDialog').showModal();
+  };
+  function previewAdd(){
+    const a=fromLocalInput($('addStart').value),b=fromLocalInput($('addEnd').value);
+    $('addTime').textContent=b>a?formatExactDuration(b-a):'日時を確認してください';
+    $('addError').textContent='';
+  }
+  $('addForm').oninput=previewAdd;
+  $('cancelAdd').onclick=()=>$('addDialog').close();
+  $('addForm').onsubmit=e=>{
+    e.preventDefault();
+    const a=fromLocalInput($('addStart').value),b=fromLocalInput($('addEnd').value);
+    const error=$('addError');
+    if(!(b>a)||b-a>86400000)return error.textContent='終了は開始より後、24時間以内にしてください。';
+    if(b>Date.now())return error.textContent='未来の日時は登録できません。';
+    if(practiceRows().some(s=>overlap(s,a,b)>0))return error.textContent='ほかの練習時間と重なっています。';
+    sessions.push({id:makeId(),startedAt:a,endedAt:b,durationMs:b-a,breaks:[],note:$('addNote').value.trim()});
+    saveSessions();showDay(localDateKey(a));$('addDialog').close();renderAll();showToast('練習記録を追加しました');
+  };
+  let heatYear=now.getFullYear(),heatKey=localDateKey(Date.now());
+  $('prevYear').onclick=()=>{heatYear--;renderSummary()};
+  $('nextYear').onclick=()=>{heatYear++;renderSummary()};
+  $('jump').onclick=()=>{showDay(heatKey);setRecordMode('calendar');showView('recordsView')};
+  function heatMap(rows){
+    const today=new Date(),y=heatYear;
+    $('heatYear').textContent=y+'年';
+    $('nextYear').disabled=y>=today.getFullYear();
+    const values=new Map();
+    let html='',sum=0,count=0;
+    for(const month of [0,6]){
+      const start=new Date(y,month,1),end=new Date(y,month+6,1);
+      const offset=(start.getDay()+6)%7;
+      html+='<div class="half">'+[...'月火水木金土日'].map((name,i)=>'<span style="grid-row:'+(i+2)+';grid-column:1">'+name+'</span>').join('');
+      let index=offset;
+      for(let d=new Date(start);d<end;d.setDate(d.getDate()+1),index++){
+        const col=2+Math.floor(index/7),key=localDateKey(d);
+        if(d.getDate()===1)html+='<b style="grid-row:1;grid-column:'+col+' / span 3">'+(d.getMonth()+1)+'月</b>';
+        if(d>today)continue;
+        const [a,b]=dayBounds(key),ms=PianoSummary.totalBetween(rows,a,b);
+        values.set(key,ms);sum+=ms;if(ms)count++;
+        html+='<button class="level-'+levelFor(ms)+'" style="grid-row:'+(index%7+2)+';grid-column:'+col+'" data-key="'+key+'" aria-label="'+key+' '+formatExactDuration(ms)+'"></button>';
+      }
+      html+='</div>';
+    }
+    const grid=$('heatGrid');grid.innerHTML=html;
+    function select(key){
+      heatKey=key;
+      grid.querySelector('.chosen')?.classList.remove('chosen');
+      grid.querySelector('[data-key="'+key+'"]').classList.add('chosen');
+      $('heatPoint').textContent=key+'　'+formatExactDuration(values.get(key));
+    }
+    grid.onclick=e=>{if(e.target.dataset.key)select(e.target.dataset.key)};
+    select(values.has(heatKey)?heatKey:[...values.keys()].at(-1));
+    $('heatTotal').textContent='練習した日 '+count+'日　合計 '+formatDuration(sum);
+  }
   function renderAll(){renderTimer();renderSummary();renderRecords();renderDataInfo();renderGoal()}
 
   function startTimer(){rests=[];paused=null;activeStart=Date.now();persist();renderAll();showToast('練習を開始しました')}

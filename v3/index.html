@@ -5,13 +5,19 @@
 </section>
 <section class="view" hidden="" id="recordsView">
 <h2 class="page-title">練習記録</h2><p class="page-note">カレンダーや一覧から日々の練習を振り返り、各セッションを編集できます。</p>
-<div class="records-toolbar"><strong>表示</strong><div aria-label="記録の表示形式" class="view-switch" role="group"><button class="active" id="calendarModeButton" type="button">カレンダー</button><button id="listModeButton" type="button">リスト</button></div></div>
+<div class="records-toolbar"><button id="addRow" class="settings-button primary">＋ 追加</button><div aria-label="記録の表示形式" class="view-switch" role="group"><button class="active" id="calendarModeButton" type="button">カレンダー</button><button id="listModeButton" type="button">リスト</button></div></div>
 <section class="record-mode" id="calendarMode"><div class="calendar-card"><div class="calendar-header"><button aria-label="前の月" class="month-button" id="prevMonth" type="button"><svg class="ui-line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><div class="month-label" id="monthLabel"></div><button aria-label="次の月" class="month-button" id="nextMonth" type="button"><svg class="ui-line-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div><div aria-hidden="true" class="weekday-grid"><span class="weekday">月</span><span class="weekday">火</span><span class="weekday">水</span><span class="weekday">木</span><span class="weekday">金</span><span class="weekday">土</span><span class="weekday">日</span></div><div class="calendar-grid" id="calendarGrid"></div><div class="calendar-legend"><span>少</span><span class="legend-box level-1"></span><span class="legend-box level-2"></span><span class="legend-box level-3"></span><span class="legend-box level-4"></span><span>多</span></div></div><div class="calendar-detail" id="calendarDetail"></div></section>
 <section class="record-mode" hidden="" id="listMode"><div class="record-list" id="pianoRecordList"></div></section>
 </section>
 <section class="view" hidden="" id="statisticsView">
 <h2 class="page-title">統計</h2><p class="page-note">積み重ねた練習時間を期間ごとに確認できます。</p>
-<div class="view-switch statsSwitch"><button id="overviewBtn">概要</button><button id="chartBtn">グラフ</button></div>
+<div class="view-switch statsSwitch"><button id="overviewBtn">概要</button><button id="chartBtn">グラフ</button><button id="heatBtn">年間マップ</button></div>
+<section id="heat" hidden class="settings-card">
+<div class="calendar-header"><button class="month-button" id="prevYear" aria-label="前年">‹</button><strong class="month-label" id="heatYear"></strong><button class="month-button" id="nextYear" aria-label="翌年">›</button></div>
+<div id="heatGrid"></div>
+<div class="calendar-legend">少 <i class="legend-box level-1"></i><i class="legend-box level-2"></i><i class="legend-box level-3"></i><i class="legend-box level-4"></i> 多</div>
+<div id="heatPoint" aria-live="polite"></div><div id="heatTotal"></div>
+<button class="settings-button" id="jump">この日の記録を見る</button></section>
 <div id="chart" hidden class="settings-card">
 <div class="calendar-header"><button class="month-button" id="earlier" aria-label="前の期間">‹</button><button id="period" title="現在の期間に戻る"></button><button class="month-button" id="later" aria-label="次の期間">›</button></div>
 <div class="filters">
@@ -19,9 +25,9 @@
 <select id="grain" aria-label="集計単位"><option value="day">日ごと</option><option value="week">週ごと</option><option value="month">月ごと</option></select>
 <select id="kind" aria-label="表示方法"><option value="normal">通常</option><option value="sum">累積</option></select>
 </div>
-<div class="key"><span>■ 練習時間</span><label><input type="checkbox" id="line" checked> ┄ 目標</label></div>
-<div id="plot"><div id="axis"></div><div id="scroll"><div id="bars"></div></div></div>
-<div id="point" aria-live="polite"></div><div id="pace"></div><div id="metrics"></div>
+<div class="key"><div class="view-switch" role="group" aria-label="グラフの表示幅"><button id="fit">全体</button><button id="wide">詳細</button></div><span>■ 練習時間</span><label><input type="checkbox" id="line" checked> ┄ 目標</label></div>
+<label class="compareLabel"><input id="compare" type="checkbox"> <span id="compareLabel"></span></label><div id="plot"><div id="axis"></div><div id="scroll"><div id="bars"></div></div></div>
+<div id="point" aria-live="polite"></div><div id="pace"></div><div id="comparison" hidden></div><div id="metrics"></div>
 </div><div id="overview"><section aria-label="練習時間の集計" class="summary-grid"><div class="summary-card"><span>今日</span><strong id="todayTotal">0分</strong></div><div class="summary-card"><span>今週</span><strong id="weekTotal">0分</strong></div><div class="summary-card"><span>先週</span><strong id="lastWeekTotal">0分</strong></div><div class="summary-card"><span>今月</span><strong id="monthTotal">0分</strong></div><div class="summary-card"><span>先月</span><strong id="lastMonthTotal">0分</strong></div><div class="summary-card"><span>累計</span><strong id="allTotal">0分</strong></div></section>
 <section class="average-card" aria-labelledby="dailyAverageLabel"><span id="dailyAverageLabel">一日あたりの平均</span><strong id="dailyAverage">0分</strong><p>最初の練習日から今日までの日数で算出</p></section>
 <section class="goal-progress-card" id="goalProgress" aria-label="目標の達成度"></section></div>
@@ -38,7 +44,15 @@
 </section>
 </main>
 <nav aria-label="画面切り替え" class="bottom-bar"><div class="bottom-inner"><button class="tab active" data-view="timerView" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>タイマー</span></button><button class="tab" data-view="recordsView" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg><span>記録</span></button><button class="tab" data-view="statisticsView" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 20v-7h4v7M10 20V5h4v15M15 20v-10h4v10M3 20h18"/></svg><span>統計</span></button><button class="tab" data-view="settingsView" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h7M15 18h5"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="13" cy="18" r="2"/></svg><span>設定</span></button></div></nav>
-<dialog class="ui-dialog" id="finishDialog"><form class="confirm-panel" method="dialog"><h2>練習を終了しますか？</h2><div class="session-result" id="sessionResult">0分</div><div class="confirm-actions"><button class="danger-button" id="saveSession" type="button">終了して保存</button><button class="cancel-button" value="cancel">練習に戻る</button></div></form></dialog>
+<dialog id="addDialog"><form class="edit-panel" method="dialog" id="addForm">
+<h2>練習記録を追加</h2><div class="form-grid">
+<label class="field">開始日時<input type="datetime-local" id="addStart" required></label>
+<label class="field">終了日時<input type="datetime-local" id="addEnd" required></label>
+<div class="edit-duration" id="addTime"></div>
+<label class="field">メモ（任意）<textarea id="addNote" maxlength="300"></textarea></label>
+<p id="addError" class="form-error" role="alert"></p></div>
+<div class="edit-actions"><button type="button" class="cancel-button" id="cancelAdd">キャンセル</button><button class="primary-button" id="saveAdd">保存</button></div>
+</form></dialog><dialog class="ui-dialog" id="finishDialog"><form class="confirm-panel" method="dialog"><h2>練習を終了しますか？</h2><div class="session-result" id="sessionResult">0分</div><div class="confirm-actions"><button class="danger-button" id="saveSession" type="button">終了して保存</button><button class="cancel-button" value="cancel">練習に戻る</button></div></form></dialog>
 <dialog class="ui-dialog" id="detailDialog"><form class="detail-panel" method="dialog"><h2>セッション詳細</h2><div class="detail-grid"><div class="detail-item"><div class="detail-copy"><span class="detail-label">開始</span><span class="detail-value" id="detailStart"></span></div><button class="item-edit-button" id="editStartFromDetail" type="button">編集</button></div><div class="detail-item"><div class="detail-copy"><span class="detail-label">終了</span><span class="detail-value" id="detailEnd"></span></div><button class="item-edit-button" id="editEndFromDetail" type="button">編集</button></div><div class="detail-item"><div class="detail-copy"><span class="detail-label">練習時間</span><span class="detail-value" id="detailDuration"></span></div></div><div class="detail-item"><div class="detail-copy"><span class="detail-label">メモ</span><span class="detail-value detail-note" id="detailNote"></span></div><button class="item-edit-button" id="editNoteFromDetail" type="button">編集</button></div></div><p id="breakInfo"></p><div class="detail-actions"><button class="danger-button" id="deleteFromDetail" type="button">削除</button><button class="cancel-button" value="cancel">閉じる</button></div></form></dialog>
 <dialog class="ui-dialog" id="editDialog"><form class="edit-panel" method="dialog"><h2 id="editTitle">項目を編集</h2><div class="form-grid"><div class="field"><label for="editStart">開始日時</label><input id="editStart" step="60" type="datetime-local"/></div><div class="field"><label for="editEnd">終了日時</label><input id="editEnd" step="60" type="datetime-local"/></div><div class="edit-duration" id="editDuration">0分</div><div class="field"><label for="editNote">メモ</label><textarea id="editNote" maxlength="300" placeholder="例：ハノン、バッハ、初見練習など"></textarea></div><p aria-live="polite" class="form-error" id="editError"></p></div><div class="edit-actions"><button class="danger-button" id="deleteFromEdit" type="button">削除</button><button class="cancel-button" value="cancel">キャンセル</button><button class="primary-button wide" id="saveEdit" type="button">変更を保存</button></div></form></dialog>
 <dialog class="ui-dialog" id="deleteDialog"><form class="confirm-panel" method="dialog"><h2>この記録を削除しますか？</h2><p class="confirm-text" id="deleteDescription"></p><div class="confirm-actions"><button class="danger-button" id="confirmDelete" type="button">削除する</button><button class="cancel-button" value="cancel">キャンセル</button></div></form></dialog>
