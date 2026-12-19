@@ -303,3 +303,13 @@ body.piano-native-mode #soupRoot{display:none!important}
 #reportPic{display:block;width:100%;max-height:68dvh;object-fit:contain}
 #reportDialog a,#reportDialog button{display:inline-block;padding:11px 14px;margin:10px 4px 0;border-radius:12px}
 #reportDialog a{background:#167872;color:white;text-decoration:none}
+
+#pianoRoot #helpDialog[open]{display:flex;flex-direction:column;max-height:84vh;max-height:84dvh;overflow:hidden}
+.helpTop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:var(--ui-border)}
+.helpTop h2{font-size:1.04rem;color:var(--base02);margin:0}
+#pianoRoot #closeHelp{border:0;border-radius:12px;background:var(--base2);color:var(--base02);min-height:44px;padding:0 12px;white-space:nowrap;cursor:pointer}
+.helpBody{overflow-y:auto;overscroll-behavior:contain;padding:0 18px 12px;color:var(--base01);line-height:1.75;font-size:.91rem}
+.helpBody details+details{border-top:var(--ui-border)}
+.helpBody summary{padding:14px 0;font-weight:700;color:var(--base02);cursor:pointer}
+.helpBody details[open] summary{color:#167872}
+.helpBody p{margin:0 0 14px}

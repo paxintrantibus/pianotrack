@@ -1,7 +1,7 @@
 /* PianoTrack native module. Standalone v3; storage is isolated from v1. */
 window.PianoModule=(() => {
   const STORAGE_KEY='piano-practice-timer-v3', ACTIVE_KEY='piano-practice-active-v3', RECORD_MODE_KEY='piano-practice-record-mode-v3', PREVIOUS_KEY='piano-practice-previous-v3', GOAL_KEY='piano-practice-goal-v3';
-  const APP_VERSION='3.0.1', SCHEMA_VERSION=3;
+  const APP_VERSION='3.0.2', SCHEMA_VERSION=3;
   const root=document.getElementById('pianoRoot');const $=id=>root.querySelector(`#${id}`);
   const timerEl=$('timer'),startedAtEl=$('startedAt'),mainButton=$('mainButton'),finishDialog=$('finishDialog'),sessionResult=$('sessionResult'),saveSession=$('saveSession'),recordList=$('pianoRecordList'),toast=$('pianoToast');
   const calendarMode=$('calendarMode'),listMode=$('listMode'),calendarModeButton=$('calendarModeButton'),listModeButton=$('listModeButton'),calendarGrid=$('calendarGrid'),calendarDetail=$('calendarDetail'),monthLabel=$('monthLabel'),prevMonth=$('prevMonth'),nextMonth=$('nextMonth');
@@ -238,6 +238,14 @@ window.PianoModule=(() => {
   calendarModeButton.addEventListener('click',()=>setRecordMode('calendar'));listModeButton.addEventListener('click',()=>setRecordMode('list'));prevMonth.addEventListener('click',()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1);selectedCalendarDay=localDateKey(calendarMonth);renderCalendar()});nextMonth.addEventListener('click',()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,1);selectedCalendarDay=localDateKey(calendarMonth);renderCalendar()});
   calendarGrid.addEventListener('click',e=>{const day=e.target.closest('.calendar-day[data-day]');if(!day)return;selectedCalendarDay=day.dataset.day;renderCalendar()});calendarDetail.addEventListener('click',e=>{const row=e.target.closest('.session-row');if(row)openDetail(row.dataset.id)});
   root.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>showView(t.dataset.view)));
+  const help=$('helpDialog');
+  $('openHelp').onclick=()=>{
+    help.querySelectorAll('details').forEach((item,index)=>item.open=index===0);
+    help.showModal();
+    help.querySelector('.helpBody').scrollTop=0;
+  };
+  $('closeHelp').onclick=()=>help.close();
+  help.addEventListener('close',()=>$('openHelp').focus());
   openAbout.addEventListener('click',()=>aboutDialog.showModal());
   closeAbout.addEventListener('click',()=>aboutDialog.close());
   aboutDialog.addEventListener('click',e=>{if(e.target===aboutDialog)aboutDialog.close()});recordList.addEventListener('click',e=>{const session=e.target.closest('.session-row');if(session){openDetail(session.dataset.id);return}const toggle=e.target.closest('.day-toggle');if(toggle){const key=toggle.closest('.day-card').dataset.day;if(openDays.has(key))openDays.delete(key);else openDays.add(key);renderList()}});
