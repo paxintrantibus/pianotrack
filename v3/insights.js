@@ -29,7 +29,7 @@ const Insights=(()=>{
     const calendar=[];
     for(let d=new Date(year?start:first);d<stop;d.setDate(d.getDate()+1)){
       d.setHours(0,0,0,0);
-      const key=dayKey(d),ms=daily.get(key)||0,w=(d.getDay()+6)%7;
+      const key=dayKey(d),ms=daily.get(key)||0,w=PianoSummary.weekday(d);
       days++;week[w]+=ms;counts[w]++;
       if(ms)current++;else if(key!==dayKey(now))current=0;
       longest=Math.max(current,longest);
@@ -65,12 +65,12 @@ const Insights=(()=>{
       if(v)svg+=text(x-3,936-h,Number((v/3600000).toFixed(1))+'h',18);
     });
     svg+=text(64,1072,'日々の練習',30);
-    const offset=(new Date(year,0,1).getDay()+6)%7;
+    const offset=PianoSummary.weekday(new Date(year,0,1));
     a.calendar.forEach(({ms,w},i)=>{
       const level=!ms?0:ms<900000?1:ms<1800000?2:ms<3600000?3:4;
       svg+=rect(66+Math.floor((offset+i)/7)*17.6,1110+w*18,15,15,['#e8e2ce','#dce6ae','#bed375','#95ab35','#658000'][level],3);
     });
-    return svg+text(64,1300,'月曜始まり　・　色が濃いほど長く練習した日',22,'#586e75')+'</svg>';
+    return svg+text(64,1300,PianoSummary.labels()[0]+'曜始まり　・　色が濃いほど長く練習した日',22,'#586e75')+'</svg>';
   }
   return {analyze,bands,report};
 })();

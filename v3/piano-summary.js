@@ -3,10 +3,14 @@
     return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
   }
 
+  let firstDay = 1;
+  function setFirstDay(day) { firstDay = day === 0 ? 0 : 1; }
+  function weekday(date) { return (date.getDay() + 7 - firstDay) % 7; }
+  function labels() { return [...(firstDay ? '月火水木金土日' : '日月火水木金土')]; }
+
   function startOfWeek(date) {
     const start = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-    const daysSinceMonday = start.getDay() === 0 ? 6 : start.getDay() - 1;
-    start.setDate(start.getDate() - daysSinceMonday);
+    start.setDate(start.getDate() - weekday(start));
     return start.getTime();
   }
 
@@ -82,7 +86,7 @@
     return totalAll(sessions, activeStart, now) / days;
   }
 
-  const api = { startOfDay, startOfWeek, startOfMonth, startOfYear, totalBetween, summarizePractice, previousPeriodTotals, dailyAverage };
+  const api = { setFirstDay, weekday, labels, startOfDay, startOfWeek, startOfMonth, startOfYear, totalBetween, summarizePractice, previousPeriodTotals, dailyAverage };
   global.PianoSummary = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -17,7 +17,7 @@ const Practice=(()=>{
     let bins=[],days=[],total=0,target=0,planned=0;
     for(let d=new Date(first);d<end;d.setDate(d.getDate()+1)){
       const m=d.getMonth(),n=d.getDate(),next=new Date(year,m,n+1);
-      if(!bins.length||unit==='day'||(unit==='week'?d.getDay()===1:n===1))
+      if(!bins.length||unit==='day'||(unit==='week'?PianoSummary.weekday(d)===0:n===1))
         bins.push({from:new Date(d),value:0,goal:0,future:d>now});
       const bin=bins.at(-1);
       bin.to=new Date(d);
